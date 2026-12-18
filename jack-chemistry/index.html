@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jack's chemistry test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef3f9,#0c1624);--card:light-dark(#fff,#15233a);--ink:light-dark(#10223a,#e8eef7);--soft:light-dark(#5a6b82,#9fb0c6);--hd:#12355b;--acc:#ff7a1a;--ok:light-dark(#11804a,#3fd08a);--okb:light-dark(#e3f7ec,#123a2a);--no:light-dark(#c62828,#ff6b6b);--nob:light-dark(#fde8e8,#3d1a1f);--line:light-dark(#d6dfeb,#2a3b57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--hd);color:#fff;padding:18px 16px 22px}
+.w{max-width:720px;margin:0 auto}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.05;margin:0 0 4px;font-weight:900}
+.sub{opacity:.85;margin:0;font-size:15px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.pill{background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700}
+.bar{height:10px;background:rgba(255,255,255,.18);border-radius:9px;margin-top:14px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .3s}
+</style>
+<header><div class="w">
+<h1>Jack's chemistry test</h1>
+<p class="sub">S1 Chemistry · Lessons 1–6 · 50 questions</p>
+<div class="stats"><span class="pill" id="pRound">Round 1</span><span class="pill" id="pPos">Question 1 of 50</span><span class="pill" id="pScore">Score 0</span></div>
+<div class="bar"><i id="pBar"></i></div>
+</div></header>
+
+<style>
+main{padding:18px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 6px 24px rgba(16,34,58,.08)}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:var(--acc);margin-bottom:6px}
+.q{font-size:clamp(20px,4.6vw,25px);font-weight:800;line-height:1.3;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font-weight:700;transition:border-color .15s,background .15s}
+.opt b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--ok);background:var(--okb)}
+.opt.ok b{background:var(--ok);color:#fff}
+.opt.no{border-color:var(--no);background:var(--nob)}
+.opt.no b{background:var(--no);color:#fff}
+.opt.dim{opacity:.55}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px;border-left:6px solid}
+.fb.ok{background:var(--okb);border-color:var(--ok)}
+.fb.no{background:var(--nob);border-color:var(--no)}
+.fb h3{margin:0 0 6px;font-size:19px}
+.fb p{margin:6px 0 0}
+.go{margin-top:16px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-weight:900;font-size:18px}
+.ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.big{font-size:clamp(48px,14vw,80px);font-weight:900;line-height:1;margin:6px 0}
+.rows{display:grid;gap:10px;margin:14px 0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:15px;font-weight:700}
+.row .t{height:10px;grid-column:1/-1;background:var(--bg);border-radius:9px;overflow:hidden}
+.row .t i{display:block;height:100%;background:var(--ok);border-radius:9px}
+.foot{color:var(--soft);font-size:14px;text-align:center;margin-top:18px}
+</style>
+<main class="w"><div id="app" class="card"></div>
+<p class="foot">Progress saves in this browser. <button id="reset" class="ghost" style="border-radius:999px;padding:6px 14px;font-size:14px;margin-left:6px">Start again</button></p>
+</main>
+
+<script>
+{
+const T={sm:"States of matter",cs:"Changing state",at:"Atoms",pt:"The periodic table",ec:"Elements, compounds & mixtures",nc:"Naming compounds"};
+// a[0] is always the correct answer; options are shuffled on screen. n = why a wrong option is wrong.
+const Q=[
+{t:"sm",q:"Which of these is true for ALL solids?",a:["They have a fixed shape and a fixed volume","They are all hard","They are all heavy","They can flow"],e:"In a solid the particles are packed tightly in fixed positions, so a solid keeps its shape and always takes up the same amount of space.",n:{1:"A sponge, jelly and plasticine are all solids, but they're soft.",2:"A feather or a bit of polystyrene is a solid but very light.",3:"Solid particles are locked in place, so solids can't flow."}},
+{t:"sm",q:"Which best describes the particles in a SOLID?",a:["Packed tightly in neat rows, vibrating on the spot","Close together but jumbled, sliding past each other","Far apart, zooming around in all directions","Solids don't have particles"],e:"Solid particles are tightly packed in a regular pattern. They can only vibrate (wobble) – they can't move around.",n:{1:"That describes a liquid.",2:"That describes a gas.",3:"Everything is made of particles – solids included."}},
+{t:"sm",q:"Which best describes the particles in a LIQUID?",a:["Close together but able to slide past each other","Packed in neat rows and only vibrating","Far apart and moving fast","Joined in a shape that can't change"],e:"Liquid particles are still touching, so a liquid keeps its volume. But they can slide past each other – that's why liquids flow and change shape.",n:{1:"That describes a solid.",2:"That describes a gas.",3:"Liquids take the shape of their container, so their shape does change."}},
+{t:"sm",q:"Which best describes the particles in a GAS?",a:["Far apart, moving quickly in all directions","Packed tightly in rows","Close together, sliding past each other","Not moving at all"],e:"Gas particles have big gaps between them and move fast and randomly, so a gas spreads out to fill any space.",n:{1:"That describes a solid.",2:"That describes a liquid.",3:"Gas particles are always moving – they're the fastest of the three states."}},
+{t:"sm",q:"Which state of matter has a FIXED volume but a shape that CAN change?",a:["Liquid","Solid","Gas","None of them"],e:"A liquid keeps its volume (it doesn't grow or shrink) but takes the shape of whatever it's poured into.",n:{1:"A solid's shape is fixed as well.",2:"A gas's volume can change – it spreads out.",3:"A liquid fits this exactly."}},
+{t:"sm",q:"You pour 50 cm³ of water from a thin measuring cylinder into a wide beaker. How much water is in the beaker?",a:["50 cm³","Less than 50 cm³","More than 50 cm³","It depends on the shape of the beaker"],e:"A liquid keeps its volume. The water looks lower in a wide beaker, but there's still exactly 50 cm³.",n:{1:"It may LOOK like less because it's spread out, but none has disappeared.",2:"No water has been added.",3:"The shape changes – the volume doesn't."}},
+{t:"sm",q:"True or false: liquids always fill their containers.",a:["False","True"],e:"A liquid only fills a container up to its own volume. Pour a little juice into a big glass and most of the glass is still empty.",n:{1:"That's true for GASES, not liquids."}},
+{t:"sm",q:"Which statement about gases is true?",a:["A gas spreads out to fill its whole container","A gas always takes up the same amount of space","Gases can't flow","A gas has a fixed shape"],e:"Gas particles move freely, so a gas spreads out as far as it can and takes both the shape AND the volume of its container.",n:{1:"That's true of solids and liquids. A gas's volume can change.",2:"Gases do flow – think of wind, or a smell drifting across a room.",3:"A gas takes the shape of its container."}},
+{t:"sm",q:"Why can you squash (compress) a gas but not a solid?",a:["Gas particles have big gaps between them","Gas particles are smaller","Gas particles are softer","Solids have no particles"],e:"Squashing pushes particles closer together. Gas particles have lots of space between them; solid particles are already touching.",n:{1:"The particles aren't smaller – the GAPS are bigger.",2:"Particles aren't soft or hard – it's about the spaces between them.",3:"Solids are made of particles too."}},
+{t:"sm",q:"Sand can be poured like a liquid. So why is sand still a SOLID?",a:["Each grain keeps its own fixed shape and volume","Sand is really a liquid","Sand turns into a liquid when you pour it","Because sand is heavy"],e:"Each grain is a tiny solid. Sand pours because the grains slide past each other, but no grain ever changes its shape.",n:{1:"A liquid has no fixed shape – each grain of sand does.",2:"Pouring doesn't melt sand.",3:"Weight has nothing to do with being a solid."}},
+
+{t:"cs",q:"What is the change from SOLID to LIQUID called?",a:["Melting","Freezing","Condensing","Boiling"],e:"Melting: solid → liquid, like an ice cube turning into water.",n:{1:"Freezing is the opposite: liquid → solid.",2:"Condensing is gas → liquid.",3:"Boiling is liquid → gas."}},
+{t:"cs",q:"What is the change from LIQUID to SOLID called?",a:["Freezing","Melting","Evaporating","Condensing"],e:"Freezing: liquid → solid, like water turning into ice. (The thing you end up with is 'frozen', but the process is called FREEZING.)",n:{1:"Melting is solid → liquid.",2:"Evaporating is liquid → gas.",3:"Condensing is gas → liquid."}},
+{t:"cs",q:"What is the change from GAS to LIQUID called?",a:["Condensing","Evaporating","Melting","Freezing"],e:"Condensing (condensation): gas → liquid, like steam turning into droplets on a cold window.",n:{1:"Evaporating is the opposite: liquid → gas.",2:"Melting is solid → liquid.",3:"Freezing is liquid → solid."}},
+{t:"cs",q:"At what temperature does pure ice melt?",a:["0 °C","100 °C","−5 °C","45 °C"],e:"Pure ice melts at 0 °C – and pure water freezes at the same temperature, 0 °C. Class experiments don't always read exactly right, but 0 °C is the answer to learn.",n:{1:"100 °C is the BOILING point of water.",2:"Experiment readings can be off, but pure water freezes and melts at 0 °C.",3:"Ice would have melted long before 45 °C."}},
+{t:"cs",q:"What is the boiling point of pure water?",a:["100 °C","0 °C","50 °C","212 °C"],e:"Pure water boils at 100 °C.",n:{1:"0 °C is the melting/freezing point.",2:"Water is hot at 50 °C but isn't boiling.",3:"212 is water's boiling point in Fahrenheit, not Celsius."}},
+{t:"cs",q:"Which two changes of state need energy (heat) to be ADDED?",a:["Melting and boiling","Freezing and condensing","Melting and freezing","Condensing and boiling"],e:"To free particles from each other you have to give them energy: melting (solid → liquid) and boiling (liquid → gas). Freezing and condensing happen when energy is LOST.",n:{1:"These both LOSE energy – things cool down to freeze or condense.",2:"Freezing loses energy.",3:"Condensing loses energy."}},
+{t:"cs",q:"When water freezes, what happens to its particles?",a:["They lose energy, slow down and lock into place","They gain energy and speed up","They disappear","They get bigger"],e:"Cooling takes energy away. The particles slow down until they lock into fixed positions as ice.",n:{1:"That's what happens when something melts or boils.",2:"Particles never disappear when state changes.",3:"Particles stay the same size – only how they're arranged and how fast they move changes."}},
+{t:"cs",q:"Steam from a kettle hits a cold watch glass. After a few seconds, what do you see on the glass?",a:["Droplets of liquid water","Ice crystals","Nothing – the steam just disappears","Bubbles of gas"],e:"The steam (gas) cools down on the cold glass and condenses into droplets of liquid water.",n:{1:"The glass is cold, but not below 0 °C, so it doesn't freeze.",2:"You'd see the glass go misty with water droplets.",3:"Bubbles form in a boiling liquid, not on a cold surface."}},
+{t:"cs",q:"A puddle dries up on a sunny day. Where has the water gone?",a:["It evaporated into water vapour (a gas) in the air","It turned into air","It disappeared completely","It froze"],e:"The water became water vapour – water as a gas – mixed in with the air. It's still water, just in a different state.",n:{1:"Close! But it didn't become AIR. It's still water – as a gas called water vapour, mixed in with the air.",2:"Matter never just disappears – it changes state.",3:"It's sunny and warm – the water went into the air as a gas."}},
+{t:"cs",q:"What is the main difference between boiling and evaporation?",a:["Evaporation happens at any temperature from the surface; boiling happens only at the boiling point, all through the liquid","Boiling makes a gas but evaporation makes a solid","Evaporation only happens at 100 °C","There is no difference at all"],e:"Both turn a liquid into a gas. Evaporation is slow, happens at any temperature, and only from the surface (a puddle drying). Boiling is fast, happens only at the boiling point, with bubbles forming all through the liquid.",n:{1:"Both make a gas.",2:"That's when water BOILS. Evaporation happens at any temperature – puddles dry at 15 °C.",3:"They're different – see the explanation below."}},
+{t:"cs",q:"Which of these is an example of condensation?",a:["Water droplets forming on the outside of a cold can of juice","Ice cubes melting in a drink","A puddle drying up","Water boiling in a pan"],e:"Water vapour in the air touches the cold can, cools down and turns back into liquid droplets – gas → liquid is condensation.",n:{1:"That's melting.",2:"That's evaporation.",3:"That's boiling."}},
+
+{t:"at",q:"Everything is made from tiny particles called…",a:["Atoms","Cells","Compounds","Elements"],e:"All matter – solids, liquids and gases – is made from atoms.",n:{1:"Living things are made of cells, but cells are made of atoms. Rocks and water aren't made of cells!",2:"A compound is atoms joined together – atoms are the building blocks.",3:"An element is a substance made of ONE type of atom. Atoms are the building blocks."}},
+{t:"at",q:"What is the centre of an atom called?",a:["The nucleus","The electron shell","The proton","The core shell"],e:"The nucleus is in the middle of the atom. It contains the protons and neutrons.",n:{1:"The electron shells are the rings AROUND the nucleus.",2:"Protons are found INSIDE the nucleus, along with neutrons.",3:"There's no such thing – the centre is the nucleus."}},
+{t:"at",q:"Which two particles are found in the nucleus?",a:["Protons and neutrons","Protons and electrons","Electrons and neutrons","Only electrons"],e:"Protons and neutrons sit together in the nucleus. Electrons whizz around outside in the shells.",n:{1:"Electrons are in the shells, not the nucleus.",2:"Electrons are in the shells, not the nucleus.",3:"Electrons are outside the nucleus."}},
+{t:"at",q:"Which particle has a NEGATIVE (−1) charge?",a:["Electron","Proton","Neutron","Nucleus"],e:"Electrons are negative (−1). Protons are positive (+1). Neutrons have no charge (0).",n:{1:"Protons are positive (+1). Tip: Proton = Positive.",2:"Neutrons have no charge. Tip: NEUtron = NEUtral.",3:"The nucleus is positive overall, because it contains protons."}},
+{t:"at",q:"What is the charge on a neutron?",a:["0 (no charge)","+1","−1","+2"],e:"Neutrons are neutral – they have no charge. Tip: NEUtron = NEUtral.",n:{1:"+1 is a proton.",2:"−1 is an electron.",3:"No particle in an atom has +2."}},
+{t:"at",q:"Which particle has almost NO mass?",a:["Electron","Proton","Neutron","They all have the same mass"],e:"Protons and neutrons each have a mass of 1. An electron is about 2,000 times lighter, so we count its mass as 0.",n:{1:"A proton has a mass of 1.",2:"A neutron has a mass of 1.",3:"Electrons are far lighter than protons and neutrons."}},
+{t:"at",q:"What does the ATOMIC NUMBER tell you?",a:["The number of protons (which is also the number of electrons)","The number of neutrons","Protons + neutrons added together","How many grams the atom weighs"],e:"Atomic number = number of protons. In an atom it's also the number of electrons, because the + and − charges balance.",n:{1:"Neutrons = mass number − atomic number.",2:"That's the MASS NUMBER (atomic mass).",3:"Atoms are far too tiny to weigh in grams."}},
+{t:"at",q:"What is the MASS NUMBER (atomic mass)?",a:["The number of protons + neutrons","The number of protons only","The number of electrons","The number of shells"],e:"Mass number = protons + neutrons. Electrons are so light they don't count.",n:{1:"That's the ATOMIC NUMBER.",2:"Electrons have almost no mass, so they're not counted.",3:"Shells don't have mass – they're where electrons are."}},
+{t:"at",q:"A sodium atom has atomic number 11 and mass number 23. How many NEUTRONS does it have?",a:["12","11","23","34"],e:"Neutrons = mass number − atomic number = 23 − 11 = 12.",n:{1:"11 is the number of protons (and electrons).",2:"23 is protons + neutrons together.",3:"You added them – you need to SUBTRACT: 23 − 11."}},
+
+{t:"pt",q:"How are the elements arranged in the periodic table?",a:["In order of atomic number","In alphabetical order","By colour","By when they were discovered"],e:"Elements go in order of atomic number (number of protons): hydrogen 1, helium 2, lithium 3 and so on.",n:{1:"Hydrogen comes first and zinc is in the middle – it's not alphabetical.",2:"Colour has nothing to do with it.",3:"It's by atomic number, not history."}},
+{t:"pt",q:"What is the symbol for SODIUM?",a:["Na","S","So","Sd"],e:"Sodium is Na, from its old Latin name 'natrium'. Some symbols come from Latin names.",n:{1:"S is sulfur.",2:"Not a real symbol – sodium is Na.",3:"Not a real symbol – sodium is Na."}},
+{t:"pt",q:"Which element has the symbol Fe?",a:["Iron","Fluorine","Francium","Lead"],e:"Fe is iron, from its Latin name 'ferrum'.",n:{1:"Fluorine is F.",2:"Francium is Fr.",3:"Lead is Pb."}},
+{t:"pt",q:"Group 1 elements are called…",a:["Alkali metals","Halogens","Noble gases","Transition metals"],e:"Group 1 (lithium, sodium, potassium…) are the alkali metals. They get MORE reactive as you go down the group.",n:{1:"Halogens are Group 7.",2:"Noble gases are Group 0 (or 8).",3:"Transition metals are the big middle block."}},
+{t:"pt",q:"Group 7 elements are called…",a:["Halogens","Alkali metals","Noble gases","Metalloids"],e:"Group 7 (fluorine, chlorine, bromine, iodine) are the halogens. Spelling: H-A-L-O-G-E-N-S.",n:{1:"Alkali metals are Group 1.",2:"Noble gases are Group 0 (or 8).",3:"Not the name for Group 7."}},
+{t:"pt",q:"Which is the MOST reactive halogen?",a:["Fluorine","Iodine","Bromine","Chlorine"],e:"Group 7 gets LESS reactive as you go down, so the one at the top – fluorine – is the most reactive.",n:{1:"Iodine is near the bottom, so it's the least reactive of these.",2:"Bromine is below chlorine, so less reactive than fluorine.",3:"Chlorine is very reactive, but fluorine is above it, so fluorine wins."}},
+{t:"pt",q:"Group 0 (or Group 8) elements are the noble gases. What are they like?",a:["Very unreactive","Very reactive","Metals that conduct electricity","Liquids at room temperature"],e:"Noble gases (helium, neon, argon…) hardly react with anything at all.",n:{1:"Opposite – they're very UNreactive.",2:"They're non-metal gases.",3:"They're gases, as the name says."}},
+{t:"pt",q:"Metals are good conductors of…",a:["Heat and electricity","Heat only","Electricity only","Neither heat nor electricity"],e:"Metals conduct both heat and electricity well – that's why pans and wires are made of metal. Non-metals are poor conductors of both.",n:{1:"Metals conduct electricity too.",2:"Metals conduct heat too.",3:"That's non-metals."}},
+{t:"pt",q:"Carbon is the only non-metal that conducts electricity. In which form?",a:["Graphite","Diamond","Carbon dioxide","Charcoal powder"],e:"Graphite (the 'lead' in pencils) is a form of carbon that conducts electricity.",n:{1:"Diamond is also pure carbon, but it doesn't conduct electricity.",2:"Carbon dioxide is a compound (a gas), not a form of carbon.",3:"The form to learn is graphite."}},
+{t:"pt",q:"Which of these elements is a NON-METAL?",a:["Sulfur","Iron","Copper","Sodium"],e:"Sulfur is on the right of the zig-zag 'staircase' line, where the non-metals are. Metals are on the left and in the middle.",n:{1:"Iron is a metal.",2:"Copper is a metal.",3:"Sodium is a metal – a Group 1 alkali metal."}},
+
+{t:"ec",q:"A substance made of only ONE type of atom is called…",a:["An element","A compound","A mixture","A solution"],e:"An element contains only one type of atom – e.g. pure iron, or oxygen gas.",n:{1:"A compound has two or more DIFFERENT atoms joined together.",2:"A mixture has different substances that aren't joined.",3:"A solution is a mixture (like salt dissolved in water)."}},
+{t:"ec",q:"What is a COMPOUND?",a:["Two or more different types of atom chemically joined together","Different substances mixed but not joined","Only one type of atom","Any liquid"],e:"In a compound, different atoms are chemically joined (bonded). Water is a compound: hydrogen and oxygen joined together.",n:{1:"That's a mixture.",2:"That's an element.",3:"Compounds can be solids, liquids or gases."}},
+{t:"ec",q:"Which of these is a MIXTURE?",a:["Air","Water","Oxygen","Carbon dioxide"],e:"Air is nitrogen, oxygen, carbon dioxide and other gases mixed together but NOT joined.",n:{1:"Water is a compound – hydrogen and oxygen joined together.",2:"Oxygen is an element.",3:"Carbon dioxide is a compound – carbon and oxygen joined together."}},
+{t:"ec",q:"How can you separate a mixture of iron filings and sulfur powder?",a:["Use a magnet","Heat it","Freeze it","It can't be separated"],e:"Iron is magnetic and sulfur isn't. In a mixture they aren't joined, so a magnet pulls the iron straight out.",n:{1:"Heating makes them react and join into a new compound – then you CAN'T separate them easily.",2:"Freezing won't separate them.",3:"Mixtures are easy to separate because the parts aren't joined."}},
+{t:"ec",q:"Iron and sulfur are heated together. Afterwards, can a magnet still pull out the iron?",a:["No – they have joined to make a new compound, iron sulfide","Yes – it's still a mixture","Yes – heating makes iron more magnetic","No – the iron has melted away"],e:"Heating makes iron and sulfur react: iron + sulfur → iron sulfide. Iron sulfide is a new compound and isn't magnetic.",n:{1:"Heating made them react, so it's no longer a mixture.",2:"The iron is now joined to sulfur in a new compound.",3:"The iron is still there – it's now part of iron sulfide."}},
+
+{t:"nc",q:"A compound made from just TWO elements has a name ending in…",a:["-ide","-ate","-ite","-ium"],e:"Two elements → -ide. E.g. magnesium + oxygen → magnesium oxide; sodium + chlorine → sodium chloride.",n:{1:"-ate means there are 3 elements, one of them oxygen.",2:"-ite also means oxygen is in there.",3:"-ium is the ending of many element names, like sodium."}},
+{t:"nc",q:"Which elements are in COPPER CARBONATE?",a:["Copper, carbon and oxygen","Copper and carbon only","Copper and oxygen only","Copper, carbon and nitrogen"],e:"The '-ate' ending means oxygen is in there too: copper + carbon + oxygen.",n:{1:"Don't forget '-ate' means oxygen is included.",2:"The 'carbon' part of the name tells you carbon is in there.",3:"There's no nitrogen – '-ate' means oxygen."}},
+{t:"nc",q:"What is the name of the compound made from ONLY magnesium and nitrogen?",a:["Magnesium nitride","Magnesium nitrate","Nitrogen magnide","Magnesium nitrogen"],e:"Metal goes first, then the non-metal with its ending changed to -ide: magnesium nitride.",n:{1:"Nitrate would contain oxygen as well (3 elements).",2:"The metal name goes first.",3:"The non-metal's ending must change to -ide."}},
+{t:"nc",q:"Carbon dioxide has the formula CO₂. What does 'di' tell you?",a:["There are 2 oxygen atoms","There are 2 carbon atoms","There are 2 compounds","It is a gas"],e:"Prefixes count atoms: mono = 1, di = 2, tri = 3, tetra = 4, penta = 5. 'Di-oxide' means 2 oxygens.",n:{1:"The 'di' is attached to oxide, so it counts the oxygens.",2:"It's one compound.",3:"It is a gas, but that's not what 'di' means."}},
+{t:"nc",q:"Electrolysis splits copper chloride (CuCl₂) solution. Which word equation is right?",a:["copper chloride → copper + chlorine","copper chloride → copper + chloride","copper + chlorine → copper chloride","copper chloride → copper + oxygen"],e:"Electrolysis uses electricity to split a compound back into its elements: copper (at the negative electrode) and chlorine gas (at the positive electrode).",n:{1:"'Chloride' is only used inside a compound's name – the element on its own is chlorine.",2:"That's MAKING copper chloride. Electrolysis splits it up, so it goes the other way.",3:"There's no oxygen in copper chloride."}}
+];
+
+const KEY="jack-chem-s1-v1";
+const $=id=>document.getElementById(id);
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fresh=()=>({order:sh(Q.map((_,i)=>i)),i:0,round:1,wrong:[],score:0,tp:{},opts:null,picked:null,stage:"q"});
+let S;
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function head(){
+  const n=S.order.length;
+  $("pRound").textContent=S.round===1?"Round 1":"Review round "+(S.round-1);
+  $("pPos").textContent=S.stage==="end"?"All done":"Question "+Math.min(S.i+1,n)+" of "+n;
+  $("pScore").textContent="First-try score "+S.score+"/50";
+  $("pBar").style.width=(S.stage==="end"?100:(S.i/n)*100)+"%";
+}
+function draw(){
+  head();
+  if(S.stage==="break")return drawBreak();
+  if(S.stage==="end")return drawEnd();
+  const q=Q[S.order[S.i]];
+  if(!S.opts)S.opts=sh(q.a.map((_,k)=>k));
+  const L="ABCD";
+  let h=`<span class="tag">${T[q.t]}${S.round>1?" · second chance":""}</span><p class="q">${q.q}</p><div class="opts">`;
+  h+=S.opts.map((k,d)=>{
+    let c="";
+    if(S.picked!==null){if(k===0)c="ok";else if(d===S.picked)c="no";else c="dim"}
+    return `<button class="opt ${c}" data-d="${d}" ${S.picked!==null?"disabled":""}><b>${L[d]}</b><span>${q.a[k]}</span></button>`
+  }).join("")+"</div>";
+  if(S.picked!==null){
+    const k=S.opts[S.picked],ok=k===0;
+    h+=`<div class="fb ${ok?"ok":"no"}"><h3>${ok?"Correct!":"Not quite"}</h3>`;
+    if(!ok){h+=`<p><strong>You picked:</strong> ${q.a[k]}. ${q.n&&q.n[k]?q.n[k]:""}</p><p><strong>Right answer:</strong> ${q.a[0]}</p>`}
+    h+=`<p><strong>Why:</strong> ${q.e}</p>${ok?"":"<p><em>This one will come back at the end.</em></p>"}</div><button class="go" id="next">${S.i+1<S.order.length?"Next question":"Finish round"}</button>`;
+  }
+  $("app").innerHTML=h;
+  $("app").querySelectorAll(".opt").forEach(b=>b.onclick=()=>pick(+b.dataset.d));
+  const nx=$("next");if(nx){nx.onclick=next;nx.focus({preventScroll:true})}
+  save();
+}
+function pick(d){
+  if(S.picked!==null)return;
+  S.picked=d;
+  const id=S.order[S.i],q=Q[id],ok=S.opts[d]===0;
+  if(S.round===1){const t=S.tp[q.t]||(S.tp[q.t]=[0,0]);t[1]++;if(ok){t[0]++;S.score++}}
+  if(!ok&&!S.wrong.includes(id))S.wrong.push(id);
+  draw();
+}
+function next(){
+  S.i++;S.opts=null;S.picked=null;
+  if(S.i>=S.order.length)S.stage=S.wrong.length?"break":"end";
+  draw();window.scrollTo({top:0,behavior:"smooth"});
+}
+function topics(){
+  return `<div class="rows">${Object.keys(T).map(k=>{const t=S.tp[k]||[0,0];return `<div class="row"><span>${T[k]}</span><span>${t[0]}/${t[1]}</span><div class="t"><i style="width:${t[1]?t[0]/t[1]*100:0}%"></i></div></div>`}).join("")}</div>`;
+}
+function drawBreak(){
+  const n=S.wrong.length;
+  $("app").innerHTML=(S.round===1?`<span class="tag">Round 1 finished</span><div class="big">${S.score}/50</div>${topics()}`:`<span class="tag">Review round ${S.round-1} finished</span>`)+
+  `<p class="q">${n} question${n>1?"s":""} to go back over.</p><p>Let's try ${n>1?"those":"that one"} again. Keep going until you get every one right!</p><button class="go" id="go">Start review round</button>`;
+  $("go").onclick=()=>{S.order=sh(S.wrong);S.wrong=[];S.i=0;S.round++;S.stage="q";draw()};
+  save();
+}
+function drawEnd(){
+  const msg=S.score>=45?"Brilliant work, Jack!":S.score>=35?"Great job, Jack!":"Well done for sticking with it, Jack!";
+  $("app").innerHTML=`<span class="tag">Test complete</span><p class="q">${msg}</p><p>First-try score:</p><div class="big">${S.score}/50</div>${topics()}<p>${S.round>1?"You went back over every one you missed until you got it right.":"Every single one right first time!"}</p><button class="go" id="again">Take the test again</button>`;
+  $("again").onclick=()=>{S=fresh();draw()};
+  save();
+}
+let armed=0;
+$("reset").onclick=e=>{
+  if(!armed){armed=1;e.target.textContent="Tap again to restart";setTimeout(()=>{armed=0;e.target.textContent="Start again"},3000);return}
+  armed=0;e.target.textContent="Start again";S=fresh();draw();
+};
+function start(){
+  try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!S||!S.order)S=fresh();
+  draw();
+}
+start();
+}
+</script>
+</body>
+</html>
